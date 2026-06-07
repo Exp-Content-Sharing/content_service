@@ -1,0 +1,37 @@
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: {{ include "content.fullname" . }}
+  labels:
+    {{- include "content.labels" . | nindent 4 }}
+spec:
+  http:
+    - match:
+        - uri:
+            prefix: '/api/content/'
+      {{- if .Values.corsAllowOrigins }}
+      corsPolicy:
+        allowOrigins:
+          {{- range .Values.corsAllowOrigins }}
+          - exact: {{ . | quote }}
+          {{- end }}
+        allowMethods:
+          - GET
+          - POST
+          - PUT
+          - DELETE
+          - PATCH
+          - OPTIONS
+        allowHeaders:
+          - Content-Type
+          - Authorization
+        allowCredentials: true
+        maxAge: "24h"
+      {{- end }}
+      rewrite:
+        uri: '/'
+      route:
+        - destination:
+            host: {{ include "content.fullname" . }}
+            port:
+              number: {{ .Values.service.port }}

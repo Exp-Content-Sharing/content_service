@@ -1,0 +1,49 @@
+replicaCount: 1
+
+image:
+  repository: content
+  pullPolicy: Always
+  tag: ""
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: "content-sa"
+
+service:
+  type: ClusterIP
+  port: 80
+
+gateway:
+  name: service-gateway
+  namespace: istio-system
+
+host: service.local
+
+corsAllowOrigins: []
+
+configData:
+  environment: dev
+  LOG_LEVEL: debug
+  AWS_REGION: ""
+  AWS_ENDPOINT_URL: ""
+  S3_BUCKET_NAME: ""
+
+secretData: {}
+
+resources: {}
+  # limits:
+  #   cpu: 100m
+  #   memory: 128Mi
+  # requests:
+  #   cpu: 100m
+  #   memory: 128Mi
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}

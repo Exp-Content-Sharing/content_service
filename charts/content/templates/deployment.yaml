@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "content.fullname" . }}
+  labels:
+    {{- include "content.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "content.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "content.selectorLabels" . | nindent 8 }}
+    spec:
+      serviceAccountName: {{ include "content.serviceAccountName" . }}
+      containers:
+        - name: {{ .Chart.Name }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.containerPort | default 3000 }}
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: {{ include "content.fullname" . }}
+            - secretRef:
+                name: {{ include "content.fullname" . }}
+          volumeMounts:
+            - name: db-cred
+              mountPath: "/etc/secrets/db"
+              readOnly: true
+            - name: kafka-secret
+              mountPath: "/etc/secrets/kafka"
+              readOnly: true
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+        - name: db-cred
+          secret:
+            secretName: db-cred
+        - name: kafka-secret
+          secret:
+            secretName: kafka-secret
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
